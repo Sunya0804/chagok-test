@@ -1,0 +1,6 @@
+*.apk
+!apps/*.apk
+*.jks
+shots/
+latest.json
+__pycache__/
