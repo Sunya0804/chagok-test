@@ -106,7 +106,12 @@ def begin(apk):
     if has("나중에"): tap("나중에")
 
 
+def no_crash():
+    crash = [l for l in adb("logcat", "-d", "-b", "crash", check=False).splitlines() if l.strip()]; ours = PKG in "\n".join(crash)
+    if ours: print("\n".join(crash[-60:]), flush=True)
+    return not ours
+
+
 def finish():
-    crash = [l for l in adb("logcat", "-d", "-b", "crash", check=False).splitlines() if l.strip()]
     stuck = [l for l in adb("logcat", "-d", "-b", "all", check=False).splitlines() if f"ANR in {PKG}" in l]
-    expect("멈추거나 죽지 않는다", PKG not in "\n".join(crash) and not stuck); print("\n".join(crash[-60:])); print_shots(); sys.exit(1 if bad else 0)
+    expect("멈추거나 죽지 않는다", no_crash() and not stuck); print_shots(); sys.exit(1 if bad else 0)

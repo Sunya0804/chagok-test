@@ -16,8 +16,8 @@ for apk in sys.argv[1:]:
             begin(apk); sh("logcat -c; logcat -b crash -c")
             for name, way in (("사진", ("새로 적기", "정비", "영수증 읽기", "찍어 둔 사진 고르기")), ("파일", ("설정", "차종과 리콜 자료", "받은 파일 넣기"))):
                 for w in way:
-                    if w == "정비": time.sleep(1); print("      ", words()[:30], flush=True)
-                    tap(w, last=w == "정비" and False)
+                    if w == "정비": time.sleep(1);
+                    tap(w)
                     if w == "정비": time.sleep(1); sh("input keyevent 111")
                 time.sleep(4); t = top(); shot(f"60-{apk[:6]}-{k}-{name}"); expect(f"{apk} {k} {name} 고르는 창이 열린다 {t} pid {pid()}", PKG not in t)
                 if PKG in t: crashes(); print(sh(f"logcat -d -v time | grep -E 'chagok|AndroidRuntime|DEBUG|photopicker|documentsui|PhotoPicker|ActivityTaskManager' | cut -c1-260 | tail -60"), flush=True)

@@ -234,6 +234,7 @@ try:
     prefs = f"/data/data/{PKG}/shared_prefs/chagok.xml"; sh(f"am force-stop {PKG}"); sh(f"sed -i '/checked_on/d;/remind_at/d' {prefs}"); sh(f"sed -i 's|</map>|<int name=\"remind_at\" value=\"0\" /></map>|' {prefs}"); launch(); time.sleep(3)
     expect("알림 시각을 놓친 날도 앱을 켜면 살핀다", "checked_on" in sh("cat " + prefs)); tap("홈", last=True)
 
+    expect("껐다 켜기 전까지 죽은 적이 없다", no_crash())   # 껐다 켜면 그 기록이 지워진다
     sh("reboot"); time.sleep(20); adb("wait-for-device")
     for _ in range(60):
         if sh("getprop sys.boot_completed").strip() == "1":
