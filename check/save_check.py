@@ -45,7 +45,9 @@ try:
 
     adb("uninstall", PKG); adb("install", apk); launch(); tap("백업 파일에서 되살리기"); time.sleep(4); expect("첫 화면에서 파일을 묻는다", outside())
     if not has("차곡-백업"): downloads()
-    tap("차곡-백업", last=True, contains=True); expect("첫 화면에서도 내용을 보여 준다", seen("이 백업으로 바꿀까요?")); tap("바꾸기"); expect("새로 깐 앱에 기록이 돌아온다", seen("41,500")); shot("74-first")
+    tap("차곡-백업", last=True, contains=True); expect("첫 화면에서도 내용을 보여 준다", seen("이 백업으로 바꿀까요?")); tap("바꾸기"); time.sleep(4)
+    if has("나중에"): tap("나중에")   # 알림을 받을지 묻는 창
+    expect("새로 깐 앱에 기록이 돌아온다", seen("41,500")); shot("74-first")
 except Exception as e:
     shot("79-failed"); expect(f"끝까지 가기: {e}"[:600], False)
 finally:
