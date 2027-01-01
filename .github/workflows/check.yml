@@ -15,6 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { name: 처음부터 끝까지, make: all, run: python3 check/phone_check.py }
+          - { name: 모바일 데이터, make: all, run: python3 check/data_check.py }
+          - { name: 고르는 창, make: all, run: python3 check/pick_check.py new.apk }
           - { name: 백업과 되살리기, make: all, run: python3 check/save_check.py new.apk }
     steps:
       - uses: actions/checkout@v4
