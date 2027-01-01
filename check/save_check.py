@@ -30,7 +30,7 @@ def settings(): sh(f"am force-stop {PKG}"); launch(); tap("설정"); time.sleep(
 
 
 try:
-    ready(); sh("mkdir -p /sdcard/Download/backup; rm -f /sdcard/Download/*.zip"); begin(apk); sh("logcat -b crash -c")
+    ready(); sh("mkdir -p /sdcard/Download/backup; rm -f /sdcard/Download/*.zip /sdcard/Documents/*.zip"); begin(apk); sh("logcat -b crash -c")
     tap("지금 숫자 적기"); typed(0, "41500"); sh("input keyevent 111"); tap("저장"); time.sleep(1); launch(); expect("숫자를 적었다", has("41,500"))
     settings(); scroll_to("백업 파일 만들기"); tap("백업 파일 만들기"); time.sleep(4); expect("백업을 둘 곳을 묻는다", outside()); shot("70-save"); any_tap("save", "저장"); expect("백업을 만든다", seen("백업했어요")); shot("70-saved")
 
@@ -38,8 +38,8 @@ try:
     if not has("차곡-백업"): downloads()
     tap("차곡-백업", last=True, contains=True); expect("바꾸기 전에 내용을 보여 준다", seen("이 백업으로 바꿀까요?") and has("차 1대")); shot("71-ask"); tap("바꾸기"); expect("되살린다", seen("되살렸어요")); shot("71-done")
 
-    settings(); scroll_to("자동 백업"); tap("자동 백업"); time.sleep(4); expect("자동 백업 폴더를 묻는다", outside()); shot("72-tree"); downloads(); tap("backup"); time.sleep(2); any_tap("use this folder", "이 폴더 사용"); time.sleep(1); shot("72-allow"); any_tap("allow", "허용")
-    expect("자동 백업을 켜고 바로 한 번 한다", seen("첫 자동 백업을 마쳤어요")); shot("72-done"); n = sh("ls /sdcard/Download/backup"); expect(f"폴더에 백업이 있다 {n.strip()}", ".zip" in n)
+    settings(); scroll_to("자동 백업"); tap("자동 백업"); time.sleep(4); expect("자동 백업 폴더를 묻는다", outside()); shot("72-tree"); tap("Documents"); time.sleep(2); any_tap("use this folder", "이 폴더 사용"); time.sleep(1); shot("72-allow"); any_tap("allow", "허용")
+    expect("자동 백업을 켜고 바로 한 번 한다", seen("첫 자동 백업을 마쳤어요")); shot("72-done"); n = sh("ls /sdcard/Documents"); expect(f"폴더에 백업이 있다 {n.strip()}", ".zip" in n)
 
     settings(); scroll_to("엑셀 파일로 내보내기"); tap("엑셀 파일로 내보내기"); time.sleep(4); any_tap("save", "저장"); expect("엑셀 파일로 내보낸다", seen("내보냈어요")); shot("73-csv")
 
