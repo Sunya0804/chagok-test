@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """시험에 쓸 설치 파일을 만든다. 나간 설치 파일은 공개 주소에서 받아 지문을 견준다.
 시험용은 나간 것에 parts/ 의 자원을 덮고, 이 자리에서 만든 버리는 열쇠로 서명한다. 진짜 열쇠는 여기에 없고, 필요하지도 않다."""
-import hashlib, io, json, os, subprocess, sys, urllib.request, zipfile
+import hashlib, io, json, os, subprocess, sys, time, urllib.error, urllib.request, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 AT = "https://pub-5b9f021da9864458a3955bd23a9d52f2.r2.dev/"
@@ -12,6 +12,7 @@ KNOWN = {
 }
 # 가상 폰은 x86_64 다. 나간 앱에는 폰이 쓰는 arm64 만 들어 있어, 시험용에만 같은 판의 라이브러리를 더한다.
 ORT = "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.24.3/onnxruntime-android-1.24.3.aar"
+ORT_AAR = "67397e4a970e75617f765d2015ceaf911917e1d822276cfb5792744e8085cbce"
 ORT_SHA = {"libonnxruntime.so": "2328d9481be5869dd8c4be96eb57b38a0105db17f1fe696a903c02a0988f0bd9", "libonnxruntime4j_jni.so": "c840cb9d07909d1f8cb72ff54307dcb30fb3699bc1a9836f45866a6f6368a6a6"}
 
 
@@ -19,8 +20,19 @@ def tools():
     d = os.environ["ANDROID_HOME"] + "/build-tools/"
     return d + max((v for v in os.listdir(d) if v.replace(".", "").isdigit()), key=lambda v: [int(x) for x in v.split(".")]) + "/"
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "chagok-test"}), timeout=120) as r: return r.read()
+    """받는다. 서버가 쉬라고 하면 그만큼 쉬었다 몇 번만 더 해 본다."""
+    for k in range(5):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "chagok-test"}), timeout=120) as r: return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or k == 4: raise
+            n = e.headers.get("Retry-After", ""); n = int(n) if n.isdigit() else 30 * (k + 1); print("쉬었다 다시", n, "초", flush=True); time.sleep(min(n, 180))
 def sha(b): return hashlib.sha256(b).hexdigest()
+def keep(url, want):
+    """지문이 정해진 파일은 got/ 에 두고 다시 받지 않는다."""
+    os.makedirs("got", exist_ok=True); f = "got/" + want
+    if not os.path.exists(f): b = get(url); open(f, "wb").write(b)
+    b = open(f, "rb").read(); assert sha(b) == want, url; return b
 def run(*a): subprocess.run(a, check=True)
 
 
@@ -43,9 +55,9 @@ def sign(src, out, key):
 def main(kind):
     raw = get(AT + "latest.json"); open("latest.json", "wb").write(raw); now = json.loads(raw); print("공개 주소의 지금 버전", now["name"], now["code"], flush=True)
     for f, (n, s) in KNOWN.items():
-        b = get(AT + n); assert sha(b) == s, n; open(f, "wb").write(b)
+        open(f, "wb").write(keep(AT + n, s))
     if kind == "real": return
-    aar = zipfile.ZipFile(io.BytesIO(get(ORT))); libs = {}
+    aar = zipfile.ZipFile(io.BytesIO(keep(ORT, ORT_AAR))); libs = {}
     for n, s in ORT_SHA.items():
         b = aar.read("jni/x86_64/" + n); assert sha(b) == s, n; libs["lib/x86_64/" + n] = b
     for k in ("test", "other"): run("keytool", "-genkeypair", "-keystore", k + ".jks", "-storepass", "only-for-test", "-alias", "x", "-keyalg", "RSA", "-dname", "CN=" + k, "-validity", "30")

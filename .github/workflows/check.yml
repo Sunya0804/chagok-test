@@ -20,6 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
+      - uses: actions/cache@v4
+        with: { path: got, key: "got-${{ matrix.make }}-${{ hashFiles('check/prepare.py') }}", restore-keys: "got-${{ matrix.make }}-" }
       - name: 설치 파일 만들기
         run: |
           python3 check/prepare.py ${{ matrix.make }}
