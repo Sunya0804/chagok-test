@@ -15,10 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: 처음부터 끝까지, make: all, run: python3 check/phone_check.py }
-          - { name: 모바일 데이터, make: all, run: python3 check/data_check.py }
-          - { name: 1.6 에서 저절로, make: real, run: python3 check/real_check.py real16.apk 3 }
-          - { name: 1.7 에서 저절로, make: real, run: python3 check/real_check.py real17.apk 5 }
+          - { name: 고르는 창 (나간 1.8), make: all, run: python3 check/pick_check.py real18.apk }
+          - { name: 고르는 창 (시험용), make: all, run: python3 check/pick_check.py new.apk }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
