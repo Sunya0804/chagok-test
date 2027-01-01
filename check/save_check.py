@@ -36,7 +36,7 @@ try:
 
     settings(); scroll_to("백업에서 되살리기"); tap("백업에서 되살리기"); time.sleep(4); expect("되살릴 파일을 묻는다", outside()); shot("71-open")
     if not has("차곡-백업"): downloads()
-    tap("차곡-백업", contains=True); expect("바꾸기 전에 내용을 보여 준다", seen("이 백업으로 바꿀까요?") and has("차 1대")); shot("71-ask"); tap("바꾸기"); expect("되살린다", seen("되살렸어요")); shot("71-done")
+    tap("차곡-백업", last=True, contains=True); expect("바꾸기 전에 내용을 보여 준다", seen("이 백업으로 바꿀까요?") and has("차 1대")); shot("71-ask"); tap("바꾸기"); expect("되살린다", seen("되살렸어요")); shot("71-done")
 
     settings(); scroll_to("자동 백업"); tap("자동 백업"); time.sleep(4); expect("자동 백업 폴더를 묻는다", outside()); shot("72-tree"); downloads(); tap("backup"); time.sleep(2); any_tap("use this folder", "이 폴더 사용"); time.sleep(1); shot("72-allow"); any_tap("allow", "허용")
     expect("자동 백업을 켜고 바로 한 번 한다", seen("첫 자동 백업을 마쳤어요")); shot("72-done"); n = sh("ls /sdcard/Download/backup"); expect(f"폴더에 백업이 있다 {n.strip()}", ".zip" in n)
@@ -45,7 +45,7 @@ try:
 
     adb("uninstall", PKG); adb("install", apk); launch(); tap("백업 파일에서 되살리기"); time.sleep(4); expect("첫 화면에서 파일을 묻는다", outside())
     if not has("차곡-백업"): downloads()
-    tap("차곡-백업", contains=True); expect("첫 화면에서도 내용을 보여 준다", seen("이 백업으로 바꿀까요?")); tap("바꾸기"); expect("새로 깐 앱에 기록이 돌아온다", seen("41,500")); shot("74-first")
+    tap("차곡-백업", last=True, contains=True); expect("첫 화면에서도 내용을 보여 준다", seen("이 백업으로 바꿀까요?")); tap("바꾸기"); expect("새로 깐 앱에 기록이 돌아온다", seen("41,500")); shot("74-first")
 except Exception as e:
     shot("79-failed"); expect(f"끝까지 가기: {e}"[:600], False)
 finally:
