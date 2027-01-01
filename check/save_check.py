@@ -26,7 +26,7 @@ def scroll_to(t):
         sh("input swipe 500 1700 500 900 300"); time.sleep(1)
 def downloads():
     if not has("backup"): any_tap("show roots"); tap("Downloads", last=True); time.sleep(2)
-def settings(): launch(); tap("홈", last=True); tap("설정"); time.sleep(1)
+def settings(): sh(f"am force-stop {PKG}"); launch(); tap("설정"); time.sleep(1)
 
 
 try:
