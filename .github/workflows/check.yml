@@ -19,6 +19,11 @@ jobs:
           - { name: 모바일 데이터, make: all, run: python3 check/data_check.py }
           - { name: 고르는 창, make: all, run: python3 check/pick_check.py new.apk }
           - { name: 백업과 되살리기, make: all, run: python3 check/save_check.py new.apk }
+          - { name: 나간 1.8이 저절로 바뀌기, make: real, run: python3 check/real_check.py real18.apk 5 }
+          - { name: 나간 1.7이 저절로 바뀌기, make: real, run: python3 check/real_check.py real17.apk 3 }
+          - { name: 나간 1.6이 저절로 바뀌기, make: real, run: python3 check/real_check.py real16.apk 3 }
+          - { name: 나간 1.9의 고르는 창, make: real, run: python3 check/pick_check.py real19.apk }
+          - { name: 나간 1.9의 백업, make: real, run: python3 check/save_check.py real19.apk }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }

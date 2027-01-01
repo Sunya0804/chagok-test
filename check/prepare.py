@@ -9,6 +9,7 @@ KNOWN = {
     "real16.apk": ("chagok-1.6-5dd5f862.apk", "5dd5f8624ebb4743e86dd70b28c5c36af4086a30516ae080175967940e73ccbd"),
     "real17.apk": ("chagok-1.7-9ce65880.apk", "9ce65880577acb73330e87fd0ada30b5ba74c2e3e14e4e8bd950c2badc08094f"),
     "real18.apk": ("chagok-1.8-8ca2ce01.apk", "8ca2ce010d9dd4dd11bcfacf7550d53c7d0f9e0c5bedd62c973addef89c185d0"),
+    "real19.apk": ("chagok-1.9-01b11419.apk", "01b11419e8a1904f8e85a602f8719415a5e9cd0430f6c9ed6187f97758297318"),
 }
 # 가상 폰은 x86_64 다. 나간 앱에는 폰이 쓰는 arm64 만 들어 있어, 시험용에만 같은 판의 라이브러리를 더한다.
 ORT = "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.24.3/onnxruntime-android-1.24.3.aar"
@@ -61,7 +62,7 @@ def main(kind):
     for n, s in ORT_SHA.items():
         b = aar.read("jni/x86_64/" + n); assert sha(b) == s, n; libs["lib/x86_64/" + n] = b
     for k in ("test", "other"): run("keytool", "-genkeypair", "-keystore", k + ".jks", "-storepass", "only-for-test", "-alias", "x", "-keyalg", "RSA", "-dname", "CN=" + k, "-validity", "30")
-    for base, over, out in ((ROOT + "/apps/1.0.apk", "", "old"), (ROOT + "/apps/1.1.apk", "", "mid"), ("real16.apk", "1.6", "prev"), ("real18.apk", "now", "new"), ("real18.apk", "98", "98"), ("real18.apk", "99", "99")):
+    for base, over, out in ((ROOT + "/apps/1.0.apk", "", "old"), (ROOT + "/apps/1.1.apk", "", "mid"), ("real16.apk", "1.6", "prev"), ("real19.apk", "now", "new"), ("real19.apk", "98", "98"), ("real19.apk", "99", "99")):
         pack(base, over and f"{ROOT}/parts/{over}.zip", libs, "un.apk"); sign("un.apk", out + ".apk", "test")
         if out == "99": sign("un.apk", "fake.apk", "other")
 
