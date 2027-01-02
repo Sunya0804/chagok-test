@@ -17,7 +17,8 @@ def files(): return sh(f"ls /data/data/{PKG}/files/update").split()
 
 try:
     ready(); print("      안드로이드", sh("getprop ro.build.version.release").strip(), flush=True); begin("new.apk"); sh("logcat -b crash -c"); had = code(); shot("80-home"); shop = update_check.open_shop()
-    tap("지금 숫자 적기"); typed(0, "41500"); sh("input keyevent 111"); tap("저장"); time.sleep(1); expect("숫자가 적힌다", has("41,500"))
+    tap("지금 숫자 적기"); typed(0, "41500"); tap("저장")   # 옛 안드로이드에서는 ESC 가 창까지 닫는다
+    time.sleep(2); expect("숫자가 적힌다", has("41,500"))
     for t in ("기록", "정비", "통계", "홈"): tap(t, last=True); shot("80-" + t)
     shop.sell("fake.apk", 99); sh(f"am force-stop {PKG}"); launch(); ok = wait(lambda: "upd_bad" in sh(f"cat /data/data/{PKG}/shared_prefs/chagok.xml"), 60); print("      ", sh(f"grep -h upd_ /data/data/{PKG}/shared_prefs/chagok.xml"), flush=True); expect("남의 열쇠로 서명한 차곡은 버린다", ok and not any(f.endswith(".apk") for f in files()) and "우리가 만든 차곡이 아니에요" in sh(f"cat /data/data/{PKG}/shared_prefs/chagok.xml"))
     shop.sell("99.apk", 99); sh(f"am force-stop {PKG}"); launch(); ok = wait(lambda: any(f.startswith("99-") and f.endswith(".apk") for f in files()), 90); print("      ", files(), sh(f"grep -h upd_ /data/data/{PKG}/shared_prefs/chagok.xml"), flush=True); expect("같은 열쇠로 서명한 새 판은 받아 둔다", ok)
