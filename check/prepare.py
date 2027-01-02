@@ -54,10 +54,16 @@ def sign(src, out, key):
     t = tools(); run(t + "zipalign", "-f", "4", src, "al.apk"); run(t + "apksigner", "sign", "--ks", key + ".jks", "--ks-pass", "pass:only-for-test", "--out", out, "al.apk")
 
 
+def delta(base, f, want, out):
+    """아직 내보내지 않은 설치 파일을 나간 것과 다른 곳만으로 똑같이 되살린다."""
+    z = zipfile.ZipFile(f); b = open(base, "rb").read(); lit = io.BytesIO(z.read("lit")); got = b"".join(lit.read(n) + b[at:at + l] for n, at, l in json.loads(z.read("ops.json"))); assert sha(got) == want, out; open(out, "wb").write(got)
+
+
 def main(kind):
     raw = get(AT + "latest.json"); open("latest.json", "wb").write(raw); now = json.loads(raw); print("공개 주소의 지금 버전", now["name"], now["code"], flush=True)
     for f, (n, s) in KNOWN.items():
         open(f, "wb").write(keep(AT + n, s))
+    delta("real110.apk", ROOT + "/apps/1.11.delta.zip", "abc6f9b0910df25658cf8d8a97c90ea0c28796f7eb20834bf5d73d4a8ade188c", "real111.apk")
     if kind == "real": return
     aar = zipfile.ZipFile(io.BytesIO(keep(ORT, ORT_AAR))); libs = {}
     for n, s in ORT_SHA.items():
