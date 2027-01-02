@@ -20,6 +20,8 @@ jobs:
           - { name: 고르는 창, make: all, run: python3 check/pick_check.py new.apk }
           - { name: 백업과 되살리기, make: all, run: python3 check/save_check.py new.apk }
           - { name: 1.11에서 고친 것, make: all, run: python3 check/touch_check.py new.apk }
+          - { name: 안드로이드 10, api: 29, make: all, run: python3 check/old_check.py }
+          - { name: 안드로이드 12, api: 31, make: all, run: python3 check/old_check.py }
           - { name: 1.0과 1.1 위에 덮기, make: all, run: python3 check/upgrade_check.py new.apk old.apk mid.apk }
           - { name: 1.9 위에 덮고 닫아 두기, make: real, run: python3 check/closed_check.py real19.apk real111.apk }
           - { name: 1.10과 1.8 위에 덮기, make: real, run: python3 check/upgrade_check.py real111.apk real110.apk real18.apk }
@@ -43,7 +45,7 @@ jobs:
           pip install --user --break-system-packages pillow xlwt
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api || 35 }}
           target: google_apis
           arch: x86_64
           profile: pixel_7

@@ -28,12 +28,12 @@ def docs(): return sh("ls /sdcard/Documents").split("\n")
 
 def begin_first(apk):
     """1.0 은 차 이름을 적는 것부터 묻는다."""
-    adb("uninstall", PKG, check=False); adb("install", apk); launch(); typed(0, "EV6"); sh("input keyevent 111"); tap("다음"); typed(0, "41000"); sh("input keyevent 111"); tap("다음"); tap("다음"); tap("시작하기"); time.sleep(1); sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
+    adb("uninstall", PKG, check=False); adb("install", apk); launch(); typed(0, "EV6"); sh("input keyevent 111"); tap("다음"); typed(0, "41000"); sh("input keyevent 111"); tap("다음"); tap("다음"); typed(0, "40000"); sh("input keyevent 111"); tap("시작하기"); time.sleep(1); sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
     if has("나중에"): tap("나중에")
 
 
 def one(apk, auto):
-    sh("rm -rf /sdcard/Download/*.zip /sdcard/Documents/*.zip"); (begin_first if apk == "old.apk" else begin)(apk); fill(); launch(); expect(f"{apk}: 채운 기록이 보인다", has("통행료")); shot(f"40-{apk[:-4]}"); stop(); had = all_of(); print("      ", {k: len(v) for k, v in had.items()}, journal(), flush=True)
+    sh("rm -rf /sdcard/Download/*.zip /sdcard/Documents/*.zip"); (begin_first if apk == "old.apk" else begin)(apk); fill(); launch(); tap("기록", last=True); time.sleep(1); expect(f"{apk}: 채운 기록이 보인다", has("통행료")); shot(f"40-{apk[:-4]}"); stop(); had = all_of(); print("      ", {k: len(v) for k, v in had.items()}, journal(), flush=True)
     settings("백업 파일 만들기"); time.sleep(4); any_tap("save", "저장"); expect(f"{apk}: 옛 판이 백업을 만든다", seen("백업했어요"))
     if auto:
         sh("echo x > /sdcard/Documents/내사진.zip"); settings("자동 백업"); time.sleep(4); tap("Documents"); time.sleep(2); any_tap("use this folder", "이 폴더 사용"); time.sleep(1); any_tap("allow", "허용"); expect(f"{apk}: 옛 판이 자동 백업을 한다", seen("첫 자동 백업을 마쳤어요")); print("      ", docs(), flush=True)

@@ -82,7 +82,7 @@ try:
     tap("보증, 리콜, 자주 말하는 문제"); time.sleep(1); expect("보증과 리콜 화면이 열린다", has("포드 포커스 2.0 디젤(TDCi)") and has("남은 보증")); shot("19-info"); sh("input swipe 500 1800 500 500 400"); time.sleep(1); shot("20-info2"); sh("input keyevent 4"); time.sleep(1)
     adb("install", "-r", prev); time.sleep(2); launch(); expect("1.6 이 뜬다", has("Avante")); adb("install", "-r", new); time.sleep(2); launch()
     expect("1.1 과 1.6 위에 덮어도 차와 기록이 남는다", has("Avante") and has("2,700 km") and has("타이밍벨트, 바꾼 적 있나요?")); shot("21-now")
-    tap("정비", last=True); shot("21-care"); tap("자동변속기 오일"); expect("가혹 조건에서도 포커스의 60,000 km", has("60,000 km") and not has("100,000 km")); shot("22-atf"); sh("input keyevent 4"); time.sleep(1); tap("통계", last=True); shot("22-stats"); tap("홈", last=True)
+    tap("정비", last=True); shot("21-care"); tap("나머지", contains=True); tap("자동변속기 오일"); expect("가혹 조건에서도 포커스의 60,000 km", has("60,000 km") and not has("100,000 km")); shot("22-atf"); sh("input keyevent 4"); time.sleep(1); tap("통계", last=True); shot("22-stats"); tap("홈", last=True)
 
     tap("지금 숫자 적기"); typed(0, "483500"); sh("input keyevent 111"); tap("저장"); expect("0 을 하나 더 적으면 묻는다", has("나 늘었어요")); shot("22-leap")
     if has("주행거리 적기"):

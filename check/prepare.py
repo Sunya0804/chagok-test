@@ -63,7 +63,7 @@ def main(kind):
     raw = get(AT + "latest.json"); open("latest.json", "wb").write(raw); now = json.loads(raw); print("공개 주소의 지금 버전", now["name"], now["code"], flush=True)
     for f, (n, s) in KNOWN.items():
         open(f, "wb").write(keep(AT + n, s))
-    delta("real110.apk", ROOT + "/apps/1.11.delta.zip", "abc6f9b0910df25658cf8d8a97c90ea0c28796f7eb20834bf5d73d4a8ade188c", "real111.apk")
+    delta("real110.apk", ROOT + "/apps/1.11.delta.zip", "c577b276b5b1bcc9da994f1741cc84de173093ce1c31e4420d44deef503aa546", "real111.apk")
     if kind == "real": return
     aar = zipfile.ZipFile(io.BytesIO(keep(ORT, ORT_AAR))); libs = {}
     for n, s in ORT_SHA.items():

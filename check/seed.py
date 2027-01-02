@@ -63,7 +63,9 @@ def fill():
 
 
 def put(f):
-    who = sh(f"stat -c %u {DATA}").strip(); sh(f"rm -f {DATA}/databases/chagok.db*"); adb("push", f, f"{DATA}/databases/chagok.db"); sh(f"chown -R {who}:{who} {DATA}/databases {DATA}/files; chmod 660 {DATA}/databases/chagok.db; restorecon -R {DATA}")
+    """있던 파일에 덮어 적어 주인과 꼬리표(SELinux)를 그대로 둔다. 새로 넣은 사진과 경로에는 앱 것과 같은 꼬리표를 붙인다."""
+    who = sh(f"stat -c %u {DATA}").strip(); tag = sh(f"stat -c %C {DATA}/files").strip(); adb("push", f, "/data/local/tmp/seed.db")
+    sh(f"cat /data/local/tmp/seed.db > {DATA}/databases/chagok.db; rm -f /data/local/tmp/seed.db {DATA}/databases/chagok.db-*; chown -R {who}:{who} {DATA}/files; chcon -R {tag} {DATA}/files")
 
 
 def wipe():

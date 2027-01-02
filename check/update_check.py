@@ -110,7 +110,11 @@ def cell(p, top):
         tap("설정"); time.sleep(1)
         for _ in range(7): sh("input swipe 500 1900 500 500 250")
         time.sleep(1)
-    sh(f"appops set {PKG} REQUEST_INSTALL_PACKAGES allow"); sh("svc data enable; svc wifi disable"); time.sleep(8); net = sh("dumpsys connectivity | grep -m1 'Active default network'").strip(); print("      ", net, sh("dumpsys connectivity | grep -oE 'Transports: [A-Z]+' | sort | uniq -c").split(), flush=True)
+    sh(f"appops set {PKG} REQUEST_INSTALL_PACKAGES allow"); sh("svc data enable; svc wifi disable"); time.sleep(8)
+    for k in range(30):   # 가상 폰의 모바일 데이터가 늦게 붙을 때가 있다
+        if not re.search(r"Active default network: (?!none)\d", sh("dumpsys connectivity")): time.sleep(3); sh("svc data disable; svc data enable") if k == 12 else None
+        else: break
+    net = sh("dumpsys connectivity | grep -m1 'Active default network'").strip(); print("      ", net, sh("dumpsys connectivity | grep -oE 'Transports: [A-Z]+' | sort | uniq -c").split(), flush=True)
     fresh(); expect("데이터에서는 나왔다고만 말한다", has("차곡 99.0이 나왔어요") and has("와이파이에서 차곡을 열면 받아 둬요")); shot("43-home"); expect("켜기 전에는 데이터로 받지 않는다", not got(12) and shop.asked == ["/latest.json"])
     tap("지금 받기", contains=True); expect("누르면 데이터로도 받고 설정에서 보여 준다", got(60) and "/a.apk" in shop.asked and has("99.0을 받아 뒀어요")); shot("43-hand")
     fresh(); settings(); expect("데이터로 받을지 고르는 줄이 있다", has("모바일 데이터로도 받기") and has("지금은 와이파이에서만 받아요")); shot("43-wifi"); expect("아직 받지 않았다", "/a.apk" not in shop.asked)
