@@ -20,8 +20,10 @@ jobs:
           - { name: 고르는 창, make: all, run: python3 check/pick_check.py new.apk }
           - { name: 백업과 되살리기, make: all, run: python3 check/save_check.py new.apk }
           - { name: 1.9 위에 덮고 닫아 두기, make: real, run: python3 check/closed_check.py real19.apk real110.apk }
-          - { name: 내보낼 파일의 고르는 창, make: real, run: python3 check/pick_check.py real110.apk }
-          - { name: 내보낼 파일의 백업, make: real, run: python3 check/save_check.py real110.apk }
+          - { name: 나간 1.9가 저절로 바뀌기, make: real, run: python3 check/real_check.py real19.apk 5 }
+          - { name: 나간 1.8이 저절로 바뀌기, make: real, run: python3 check/real_check.py real18.apk 3 }
+          - { name: 나간 파일의 고르는 창, make: real, run: python3 check/pick_check.py real110.apk }
+          - { name: 나간 파일의 백업, make: real, run: python3 check/save_check.py real110.apk }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
