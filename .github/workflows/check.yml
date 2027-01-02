@@ -23,6 +23,8 @@ jobs:
           - { name: 안드로이드 10, api: 29, make: all, run: python3 check/old_check.py }
           - { name: 안드로이드 12, api: 31, make: all, run: python3 check/old_check.py }
           - { name: 1.0과 1.1 위에 덮기, make: all, run: python3 check/upgrade_check.py new.apk old.apk mid.apk }
+          - { name: 나간 1.10이 홈 단추로 바뀌기, make: real, run: python3 check/home_check.py real110.apk 3 }
+          - { name: 나간 1.9가 저절로 바뀌기, make: real, run: python3 check/real_check.py real19.apk 3 }
           - { name: 1.9 위에 덮고 닫아 두기, make: real, run: python3 check/closed_check.py real19.apk real111.apk }
           - { name: 1.10과 1.8 위에 덮기, make: real, run: python3 check/upgrade_check.py real111.apk real110.apk real18.apk }
           - { name: 1.9와 1.7과 1.6 위에 덮기, make: real, run: python3 check/upgrade_check.py real111.apk real19.apk real17.apk real16.apk }

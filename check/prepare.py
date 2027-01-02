@@ -11,6 +11,7 @@ KNOWN = {
     "real18.apk": ("chagok-1.8-8ca2ce01.apk", "8ca2ce010d9dd4dd11bcfacf7550d53c7d0f9e0c5bedd62c973addef89c185d0"),
     "real19.apk": ("chagok-1.9-01b11419.apk", "01b11419e8a1904f8e85a602f8719415a5e9cd0430f6c9ed6187f97758297318"),
     "real110.apk": ("chagok-1.10-aaa2da73.apk", "aaa2da730b19b234c66c2af23c270a24a9decca39fb11571f1f1d3301413db6e"),
+    "real111.apk": ("chagok-1.11-c577b276.apk", "c577b276b5b1bcc9da994f1741cc84de173093ce1c31e4420d44deef503aa546"),
 }
 # 가상 폰은 x86_64 다. 나간 앱에는 폰이 쓰는 arm64 만 들어 있어, 시험용에만 같은 판의 라이브러리를 더한다.
 ORT = "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.24.3/onnxruntime-android-1.24.3.aar"
@@ -54,22 +55,16 @@ def sign(src, out, key):
     t = tools(); run(t + "zipalign", "-f", "4", src, "al.apk"); run(t + "apksigner", "sign", "--ks", key + ".jks", "--ks-pass", "pass:only-for-test", "--out", out, "al.apk")
 
 
-def delta(base, f, want, out):
-    """아직 내보내지 않은 설치 파일을 나간 것과 다른 곳만으로 똑같이 되살린다."""
-    z = zipfile.ZipFile(f); b = open(base, "rb").read(); lit = io.BytesIO(z.read("lit")); got = b"".join(lit.read(n) + b[at:at + l] for n, at, l in json.loads(z.read("ops.json"))); assert sha(got) == want, out; open(out, "wb").write(got)
-
-
 def main(kind):
     raw = get(AT + "latest.json"); open("latest.json", "wb").write(raw); now = json.loads(raw); print("공개 주소의 지금 버전", now["name"], now["code"], flush=True)
     for f, (n, s) in KNOWN.items():
         open(f, "wb").write(keep(AT + n, s))
-    delta("real110.apk", ROOT + "/apps/1.11.delta.zip", "c577b276b5b1bcc9da994f1741cc84de173093ce1c31e4420d44deef503aa546", "real111.apk")
     if kind == "real": return
     aar = zipfile.ZipFile(io.BytesIO(keep(ORT, ORT_AAR))); libs = {}
     for n, s in ORT_SHA.items():
         b = aar.read("jni/x86_64/" + n); assert sha(b) == s, n; libs["lib/x86_64/" + n] = b
     for k in ("test", "other"): run("keytool", "-genkeypair", "-keystore", k + ".jks", "-storepass", "only-for-test", "-alias", "x", "-keyalg", "RSA", "-dname", "CN=" + k, "-validity", "30")
-    for base, over, out in ((ROOT + "/apps/1.0.apk", "", "old"), (ROOT + "/apps/1.1.apk", "", "mid"), ("real16.apk", "1.6", "prev"), ("real110.apk", "now", "new"), ("real110.apk", "98", "98"), ("real110.apk", "99", "99")):
+    for base, over, out in ((ROOT + "/apps/1.0.apk", "", "old"), (ROOT + "/apps/1.1.apk", "", "mid"), ("real16.apk", "1.6", "prev"), ("real111.apk", "now", "new"), ("real111.apk", "98", "98"), ("real111.apk", "99", "99")):
         pack(base, over and f"{ROOT}/parts/{over}.zip", libs, "un.apk"); sign("un.apk", out + ".apk", "test")
         if out == "99": sign("un.apk", "fake.apk", "other")
 
