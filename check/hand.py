@@ -100,9 +100,15 @@ def ready():
     sh("settings put secure accessibility_interactive_ui_timeout_ms 20000; settings put secure accessibility_non_interactive_ui_timeout_ms 20000")
 
 
+def hide():
+    """키보드가 떠 있을 때만 내린다. 안드로이드 12 까지는 키보드가 없을 때 ESC 가 뒤로 가기가 된다."""
+    time.sleep(1)
+    if "mInputShown=true" in sh("dumpsys input_method"): sh("input keyevent 111"); time.sleep(0.6)
+
+
 def begin(apk):
     """새로 깔고 전기차 한 대로 시작한다."""
-    adb("uninstall", PKG, check=False); adb("install", apk); launch(); tap("기아"); tap("EV6"); sh("input keyevent 111"); tap("다음"); typed(0, "41000"); sh("input keyevent 111"); tap("다음"); tap("시작하기"); time.sleep(1); sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
+    adb("uninstall", PKG, check=False); adb("install", apk); launch(); tap("기아"); tap("EV6"); hide(); tap("다음"); typed(0, "41000"); hide(); tap("다음"); tap("시작하기"); time.sleep(1); sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
     if has("나중에"): tap("나중에")
 
 
